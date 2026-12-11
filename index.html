@@ -2015,39 +2015,6 @@ body{text-rendering:optimizeLegibility}
 .cv-aff{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--ink-3)}
 .cv-aff img{width:18px;height:18px}
 .cv-aff span{margin:0 4px}
-.cv-act{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
-.cv-logos{display:flex;align-items:center;gap:8px}
-.cv-logo{display:grid;place-items:center;width:60px;height:60px;padding:6px;background:#fff;box-shadow:inset 0 0 0 2px rgba(31,36,48,.14)}
-.cv-logo img{max-width:100%;max-height:100%;width:auto;height:auto;image-rendering:auto}
-.cv-logo-ciee{width:76px}
-.cv-logo-ciee img{max-height:30px}
-@page{size:A4;margin:12mm 11mm}
-@media print{
-  html.cv-print{--ink:#1b2130!important;--ink-2:#434d63!important;--ink-3:#69728a!important;--accent:#2c8a55!important;--accent-2:#2fc6b6!important;
-    --glass:#fff!important;--glass-2:#fbfcf8!important;--slot:#f8faf2!important;--chip:rgba(44,90,40,.07)!important;
-    --line:rgba(40,70,30,.16)!important;--line-2:rgba(40,70,30,.3)!important;--bev-hi:#fff!important;--bev-lo:rgba(60,80,30,.2)!important;
-    color-scheme:light;transition:none!important;background:#fff!important}
-  html.cv-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;transition:none!important}
-  html.cv-print body{background:#fff!important;overflow:visible!important}
-  html.cv-print body>*:not(main),html.cv-print main>*:not(#cv){display:none!important}
-  html.cv-print main{display:block!important;padding:0!important;margin:0!important}
-  html.cv-print #cv{position:static!important;transform:none!important;left:auto!important;top:auto!important;width:auto!important;max-height:none!important;overflow:visible!important;
-    padding:0!important;margin:0!important;clip-path:none!important;background:#fff!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-  html.cv-print #cv::before,html.cv-print #cv .pbar,html.cv-print .cv-act .btn{display:none!important}
-  html.cv-print .cv-sheet{gap:16px;font-size:13px;line-height:1.5}
-  html.cv-print .cv-top{padding:14px 16px;gap:12px 16px}
-  html.cv-print .cv-av{width:72px;height:72px}
-  html.cv-print .cv-id h2{font-size:30px}
-  html.cv-print .cv-grid{grid-template-columns:190px minmax(0,1fr);gap:18px}
-  html.cv-print .cv-side,html.cv-print .cv-main{gap:16px}
-  html.cv-print .cv-sec h3{font-size:18px;margin-bottom:9px;padding-bottom:6px;break-after:avoid}
-  html.cv-print .cv-sec h3 img{width:22px;height:22px}
-  html.cv-print .cv-row,html.cv-print .cv-pubs li,html.cv-print .cv-proj li,html.cv-print .cv-sub li{break-inside:avoid}
-  html.cv-print .cv-row p,html.cv-print .cv-pa{font-size:12.5px}
-  html.cv-print .cv-row time{font-size:15px}
-  html.cv-print .cv-c .brand{color:var(--lc,var(--ink-2))!important}
-  html.cv-print a{text-decoration:none}
-}
 .cv-act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .cv-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:start}
 .cv-side,.cv-main{display:grid;gap:22px;min-width:0}
@@ -7877,8 +7844,7 @@ function renderCV(){
       <p class="cv-aff"><img src="${BADGE.cau}" alt="">${t(AFF.cau)}<span>·</span>${t(AFF.ciee)}<span>·</span><img src="${BADGE.lab}" alt="">${t(AFF.lab)}</p>
     </div>
     <div class="cv-act">
-      <div class="cv-logos">${['cau','ciee','lab'].map(k=>`<span class="cv-logo cv-logo-${k}" title="${t(AFF[k])}"><img src="${CV_LOGO[k].src}" alt="${t(AFF[k])}"></span>`).join('')}</div>
-      <button type="button" class="btn sm cut" data-cv-pdf title="${L('在打印窗口里选择“另存为 PDF”','Choose “Save as PDF” in the print dialog')}">${L('导出 PDF','Save as PDF')}</button>
+      <button type="button" class="btn sm cut" data-cv-pdf title="${L('预览并下载 PDF 简历','Preview and download the PDF resume')}">${L('导出 PDF','Save as PDF')}</button>
     </div>
   </header>
   <div class="cv-grid">
@@ -7911,9 +7877,8 @@ renderCV();
 try{renderPlaque()}catch(e){}
 
 
-/* ================= CV as an academic PDF ================= */
-/* The web page keeps the game look; the PDF is a plain research CV in English, typeset with jsPDF
-   (bundled below as inert text and only run when the PDF is first requested). */
+/* ================= CV as a PDF ================= */
+/* jsPDF is bundled below as inert text and only run when the PDF is first requested. */
 function loadJsPDF(){
   if(window.jspdf)return Promise.resolve(window.jspdf);
   if(loadJsPDF.p)return loadJsPDF.p;
@@ -7921,133 +7886,167 @@ function loadJsPDF(){
     const u=URL.createObjectURL(new Blob([src.textContent],{type:'text/javascript'})),sc=document.createElement('script');
     sc.src=u;sc.onload=()=>{URL.revokeObjectURL(u);window.jspdf?ok(window.jspdf):no(new Error('jsPDF failed'))};sc.onerror=no;document.head.appendChild(sc)});
 }
-const PDF_MONTH=['January','February','March','April','May','June','July','August','September','October','November','December'];
-/* Chinese PDF: Noto Serif SC (SIL OFL 1.1), subset to GB2312 level 1 plus the characters on this page; fetched only when needed */
+/* Exported resume. Each A4 page is drawn in the site's own style on a canvas (pixel fonts, section icons, palette,
+   grass strip), placed into the PDF as an image, with an invisible text layer on top so the text stays selectable.
+   The text layer uses Noto Serif SC (SIL OFL 1.1, fonts/), fetched only when a PDF is made. */
 const CV_FONT={};
 function loadCvFont(){
   if(CV_FONT.p)return CV_FONT.p;
   return CV_FONT.p=(async()=>{
-    const get=async n=>{const r=await fetch('fonts/NotoSerifSC-'+n+'.ttf');if(!r.ok)throw new Error('font '+r.status);return r.arrayBuffer()};
-    const [rg,bd]=await Promise.all([get('regular'),get('bold')]);
-    const bin=b=>{const u=new Uint8Array(b);let x='';for(let i=0;i<u.length;i+=0x8000)x+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return x};
-    CV_FONT.rg=bin(rg);CV_FONT.bd=bin(bd);
-    const f1=new FontFace('CvNotoSC',rg,{weight:'400'}),f2=new FontFace('CvNotoSC',bd,{weight:'700'});
-    await Promise.all([f1.load(),f2.load()]);document.fonts.add(f1);document.fonts.add(f2);
-    return CV_FONT})().catch(e=>{CV_FONT.p=null;throw e});
+    const r=await fetch('fonts/NotoSerifSC-regular.ttf');if(!r.ok)throw new Error('font '+r.status);
+    const u=new Uint8Array(await r.arrayBuffer());let x='';for(let i=0;i<u.length;i+=0x8000)x+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));
+    CV_FONT.rg=x;return CV_FONT})().catch(e=>{CV_FONT.p=null;throw e});
 }
-function buildCvPdf(pl){
+const cvImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+async function cvAssets(){
+  if(cvAssets.a)return cvAssets.a;
+  const A={ico:{}},keys=['compass','diploma','n_atom','r_lab','n_lamp','book','n_key','trophy','term'];
+  await Promise.all([
+    ...keys.map(async k=>{A.ico[k]=await cvImg(ico(k))}),
+    cvImg(AVATAR).then(i=>{A.av=i}),cvImg(BADGE.cau).then(i=>{A.bcau=i}),cvImg(BADGE.lab).then(i=>{A.blab=i}),
+    ...['cau','ciee','lab'].map(async k=>{A[k]=await cvImg(CV_LOGO[k].src)}),
+    ...['400 20px "Pixelify Sans"','400 20px Rubik','500 20px Rubik','600 20px Rubik','400 20px NumPx'].map(f=>document.fonts.load(f).catch(()=>{}))]);
+  return cvAssets.a=A;
+}
+async function buildCvExport(pl){
   const ZH=pl==='zh',L=(z,e)=>ZH?z:e,T=o=>o?(ZH?(o.zh||o.en):o.en):'';
-  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
-  if(ZH){doc.addFileToVFS('NotoSC-R.ttf',CV_FONT.rg);doc.addFont('NotoSC-R.ttf','NotoSC','normal');
-    doc.addFileToVFS('NotoSC-B.ttf',CV_FONT.bd);doc.addFont('NotoSC-B.ttf','NotoSC','bold')}
-  const ops=[[]],G={f:'times',st:'normal',sz:10,tc:[0,0,0],dc:[0,0,0],lw:.2,pg:0};
-  const tap=(n,f)=>{const o=doc[n].bind(doc);doc[n]=(...a)=>{const r=o(...a);f(...a);return r}};
-  tap('setFont',(f,st)=>{G.f=f;G.st=st||'normal'});tap('setFontSize',z=>{G.sz=z});
-  tap('setTextColor',(...c)=>{G.tc=c});tap('setDrawColor',(...c)=>{G.dc=c});tap('setLineWidth',w=>{G.lw=w});
-  tap('addPage',()=>{ops.push([]);G.pg=ops.length-1});tap('setPage',n=>{G.pg=n-1});
-  {const o=doc.text.bind(doc);doc.text=(t,x,y,op)=>{op=op||{};const cs=op.charSpace||0,w=doc.getTextWidth(t)+cs*(t.length-1);
-    const x0=op.align==='right'?x-w:op.align==='center'?x-w/2:x;ops[G.pg].push({k:'t',t,x:x0,y,f:G.f,st:G.st,sz:G.sz,c:G.tc,cs});return o(t,x,y,op)}}
-  tap('addImage',(src,fmt,x,y,w,h)=>ops[G.pg].push({k:'i',src,x,y,w,h}));
-  tap('line',(x1,y1,x2,y2)=>ops[G.pg].push({k:'l',x1,y1,x2,y2,c:G.dc,w:G.lw}));
-  tap('link',(x,y,w,h,o)=>ops[G.pg].push({k:'a',x,y,w,h,u:o&&o.url}));
-  const PW=210,PH=297,ML=21,MR=21,MT=20,MB=20,W=PW-ML-MR,PT=.3528,LH=ZH?1.5:1.32;
-  const INK=[20,20,20],DIM=[90,90,90],LINK=[22,62,140];
-  const clean=x=>{x=String(x).replace(/[↗→]/g,'');if(!ZH)x=x.replace(/[^\x00-\xff–—‘’“”•…]/g,'');return x.replace(/\s+/g,' ').trim()};
-  /* Chinese wraps between characters: split a word into ideographs (opening marks stay with the next one, closing marks with the previous one) */
-  const OPN='“‘（《【',CLS='，。、；：？！）》】”’',CJ='\u3400-\u9fff';
-  const CJRE=new RegExp(`[${OPN}]*(?:[${CJ}]|[^${CJ}${OPN}${CLS}]+)[${CLS}]*|[${OPN}${CLS}]`,'g');
-  const piece=tk=>ZH&&new RegExp(`[${CJ}${OPN}${CLS}]`).test(tk)?(tk.match(CJRE)||[tk]):[tk];
-  let y=MT;
-  const font=(st,sz)=>{if(ZH)doc.setFont('NotoSC',/bold/.test(st||'')?'bold':'normal');else doc.setFont('times',st||'normal');doc.setFontSize(sz)};
-  const style=r=>r.b&&r.i?'bolditalic':r.b?'bold':r.i?'italic':'normal';
-  /* lay out runs of text, wrapping on spaces; returns the lines so a block can be measured before it is drawn */
-  function lines(runs,w,sz){
-    const out=[];let cur=[],cx=0,pend=null;
-    for(const r of runs){const toks=clean(r.t).split(/(\s+)/);if(/^\s/.test(r.t)&&toks[0]!=='')toks.unshift(' ');if(/\s$/.test(r.t))toks.push(' ');
-      for(const tk of toks.flatMap(piece)){if(tk==='')continue;font(style(r),sz);
-        if(/^\s+$/.test(tk)){if(cur.length)pend={r,w:doc.getTextWidth(' ')};continue}
-        const tw=doc.getTextWidth(tk),sw=pend?pend.w:0;
-        if(cur.length&&cx+sw+tw>w){out.push(cur);cur=[];cx=0;pend=null}
-        else if(pend){cur.push({t:' ',r:pend.r,x:cx,w:sw});cx+=sw;pend=null}
-        cur.push({t:tk,r,x:cx,w:tw});cx+=tw}}
+  const A=await cvAssets();
+  const S=8,PW=210,PH=297,PT=.3528,MX=16,TOP=17,BOT=19,W=PW-2*MX,DW=34;
+  const cs=getComputedStyle(root),FAM={p:cs.getPropertyValue('--f-pixel').trim(),b:cs.getPropertyValue('--f-body').trim(),n:cs.getPropertyValue('--f-num').trim()};
+  const C={ink:'#1b2130',ink2:'#434d63',ink3:'#69728a',acc:'#2c8a55',acc2:'#2fc6b6',line:'rgba(40,70,30,.16)',line2:'rgba(40,70,30,.32)',
+    slot:'#f5f8ee',chip:'rgba(44,90,40,.07)',paper:'#fdfdf9'};
+  const abs=u=>new URL(u,'https://gaojianxin05.github.io/').href;
+  const pages=[];let P,g,y;
+  const F=r=>`${r.it?'italic ':''}${r.w||400} ${(r.pt*PT*S).toFixed(2)}px ${FAM[r.f||'b']}`;
+  const M=(r,s)=>{g.font=F(r);return g.measureText(s).width/S};
+  const rec=(s,x,yb,pt,w)=>P.txt.push({s,x,y:yb,pt,w});
+  function grass(){
+    const p=1.05,cols=Math.ceil(PW/p);let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+    const G=['#5aa83a','#6fbf45','#4c9431'],D=['#8a5a33','#7a4c2a','#9b6a3f','#6b4224'];
+    for(let c=0;c<cols;c++)for(let r=0;r<7;r++){
+      let col=null;
+      if(r===0)col=rnd()<.42?G[1]:null;else if(r<3)col=G[Math.floor(rnd()*3)];
+      else if(r===3)col=rnd()<.5?G[2]:D[Math.floor(rnd()*4)];else col=D[Math.floor(rnd()*4)];
+      if(col){g.fillStyle=col;g.fillRect(c*p*S,r*p*S,Math.ceil(p*S)+1,Math.ceil(p*S)+1)}}
+  }
+  function newPage(){const cv=document.createElement('canvas');cv.width=PW*S;cv.height=PH*S;g=cv.getContext('2d');g.textBaseline='alphabetic';
+    g.fillStyle=C.paper;g.fillRect(0,0,cv.width,cv.height);P={cv,g,txt:[],links:[]};pages.push(P);grass();y=TOP}
+  const need=h=>{if(y+h>PH-BOT)newPage()};
+  /* wrapping: Latin breaks at spaces, Chinese between characters (opening marks stay with the next one, closing marks with the previous one) */
+  const CJ='㐀-鿿',OPN='“‘（《【',CLS='，。、；：？！）》】”’';
+  const CJRE=new RegExp(`[${OPN}]*(?:[${CJ}]|[^${CJ}${OPN}${CLS}\\s]+)[${CLS}]*|[${OPN}${CLS}]`,'g'),HASCJ=new RegExp(`[${CJ}${OPN}${CLS}]`);
+  function wrap(runs,w){const out=[];let cur=[],cx=0,sp=0;
+    for(const r of runs){const sw=M(r,' ');
+      for(const part of String(r.t).split(/(\s+)/)){if(!part)continue;
+        if(/^\s+$/.test(part)){if(cur.length)sp=sw;continue}
+        for(const tk of (HASCJ.test(part)?(part.match(CJRE)||[part]):[part])){const tw=M(r,tk);
+          if(cur.length&&cx+sp+tw>w){out.push(cur);cur=[];cx=0;sp=0}
+          cx+=sp;sp=0;cur.push({t:tk,r,x:cx,w:tw});cx+=tw}}}
     if(cur.length)out.push(cur);return out}
-  function need(h){if(y+h>PH-MB){doc.addPage();y=MT}}
-  function para(runs,o){o=o||{};const sz=o.size||10.5,lh=o.lh||sz*PT*LH,x=o.x!=null?o.x:ML,w=o.w||W-(x-ML);
-    const L=lines(runs,w,sz);if(o.keep)need(L.length*lh);
-    for(const ln of L){need(lh);
-      for(const s of ln){const r=s.r;font(style(r),sz);doc.setTextColor(...(r.u?LINK:r.c||INK));doc.text(s.t,x+s.x,y);
-        if(r.u&&s.t!==' '){doc.link(x+s.x,y-sz*PT*.8,s.w,sz*PT,{url:r.u})}}
-      y+=lh}
-    doc.setTextColor(...INK);return L.length*lh}
-  function centered(runs,sz){const L=lines(runs,W,sz),lh=sz*PT*1.35;for(const ln of L){const tw=ln.length?ln[ln.length-1].x+ln[ln.length-1].w:0,x0=ML+(W-tw)/2;
-      for(const s of ln){const r=s.r;font(style(r),sz);doc.setTextColor(...(r.u?LINK:r.c||INK));doc.text(s.t,x0+s.x,y);if(r.u&&s.t!==' ')doc.link(x0+s.x,y-sz*PT*.8,s.w,sz*PT,{url:r.u})}
-      y+=lh}doc.setTextColor(...INK)}
-  function heading(t){need(16);y+=3.2;font('bold',11);doc.setTextColor(...INK);doc.text(t.toUpperCase(),ML,y,{charSpace:.35});y+=1.6;
-    doc.setDrawColor(40,40,40);doc.setLineWidth(.25);doc.line(ML,y,PW-MR,y);y+=4.6}
-  function row(left,right,sz){sz=sz||10.5;const lh=sz*PT*LH;need(lh*2);const y0=y;
-    para(left,{size:sz,w:W-38});if(right){font('normal',sz);doc.setTextColor(...INK);doc.text(clean(right),PW-MR,y0,{align:'right'})}}
-  function bullet(runs){font('normal',10.5);const lh=10.5*PT*LH;need(lh);doc.text('•',ML+2,y);para(runs,{x:ML+6,keep:true})}
+  const TB=(runs,w,pt,f)=>{const Ls=wrap(runs,w),lh=pt*PT*(f||1.45);return {Ls,lh,h:Ls.length*lh}};
+  function drawTB(tb,x,top){tb.Ls.forEach((ln,i)=>{const bl=top+i*tb.lh+tb.lh*.74;let s='',end=null;
+      for(const sg of ln){g.font=F(sg.r);g.fillStyle=sg.r.c||C.ink;g.fillText(sg.t,(x+sg.x)*S,bl*S);
+        if(end!=null&&sg.x>end+.05)s+=' ';s+=sg.t;end=sg.x+sg.w;
+        if(sg.r.u)P.links.push({x:x+sg.x,y:bl-sg.r.pt*PT*.85,w:sg.w,h:sg.r.pt*PT*1.15,u:sg.r.u})}
+      const la=ln[ln.length-1];rec(s,x,bl,ln[0].r.pt,la.x+la.w)});return tb.h}
+  function txt(s,x,bl,r,right){const w=M(r,s);const x0=right?x-w:x;g.fillStyle=r.c||C.ink;g.fillText(s,x0*S,bl*S);rec(s,x0,bl,r.pt,w);return w}
+  function pix(im,x,top,w,h,smooth){g.imageSmoothingEnabled=!!smooth;g.drawImage(im,x*S,top*S,w*S,h*S);g.imageSmoothingEnabled=true}
+  function box(x,top,w,h,fill,stroke,lw){if(fill){g.fillStyle=fill;g.fillRect(x*S,top*S,w*S,h*S)}
+    if(stroke){g.strokeStyle=stroke;g.lineWidth=(lw||.3)*S;const o=(lw||.3)/2;g.strokeRect((x+o)*S,(top+o)*S,(w-2*o)*S,(h-2*o)*S)}}
+  function chip(s,x,top,pt,o){o=o||{};const r={pt,w:500,c:o.c||C.ink2},tw=M(r,s),px=1.7,h=pt*PT*1.6,iw=o.icon?pt*PT*1.15+1.2:0,w=tw+px*2+iw;
+    box(x,top,w,h,o.bg||C.chip,o.bd||C.line2);
+    if(o.icon)o.icon(x+px,top+(h-pt*PT*1.15)/2,pt*PT*1.15);
+    txt(s,x+px+iw,top+h*.7,r);if(o.u)P.links.push({x,y:top,w,h,u:o.u});return w}
+  const brand=s=>(x,top,sz)=>{g.save();g.translate(x*S,top*S);g.scale(sz*S/24,sz*S/24);g.fillStyle=s.c;g.fill(new Path2D(s.d));g.restore()};
+  const mailIc=(x,top,sz)=>{const B=['#######','##...##','#.#.#.#','#..#..#','#######'],c=sz/7;g.fillStyle=C.ink2;
+    B.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch==='#')g.fillRect((x+i*c)*S,(top+(1+j)*c)*S,Math.ceil(c*S),Math.ceil(c*S))}))};
 
-  /* ---- header ---- */
-  {const lg=CV_LOGO,img=(k,x,top,h)=>{const w=h*lg[k].w/lg[k].h;doc.addImage(lg[k].src,'PNG',x,top,w,h);return w};
-    const wa=img('cau',ML,y-5,18);img('ciee',ML+wa+1.8,y+0.5,7);const wl=18*lg.lab.w/lg.lab.h;img('lab',PW-MR-wl,y-5,18)}
-  font('bold',22);doc.text(L('高健鑫','Jianxin Gao'),PW/2,y+3,{align:'center'});y+=11;
-  centered([{t:L(AFF.cau.zh+' · 人工智能专业本科生','Undergraduate in Artificial Intelligence, '+AFF.cau.en),i:true,c:DIM}],11);y+=.6;
-  const gh=LINKS.gh,sc=LINKS.sc,or=LINKS.or,sep={t:'   |   ',c:DIM};
-  centered([{t:EMAIL,u:'mailto:'+EMAIL},sep,{t:gh.url.replace(/^https?:\/\//,''),u:gh.url},sep,{t:'Google Scholar',u:sc.url},...(or?[sep,{t:'OpenReview',u:or.url}]:[])],10);
-  y+=1;
+  /* ---- header card ---- */
+  function header(){const x=MX,top=y,h=51;
+    box(x,top,W,h,C.slot);
+    g.fillStyle='rgba(255,255,255,.95)';g.fillRect(x*S,top*S,W*S,.9*S);g.fillRect(x*S,top*S,.9*S,h*S);
+    g.fillStyle='rgba(60,80,30,.2)';g.fillRect(x*S,(top+h-.9)*S,W*S,.9*S);g.fillRect((x+W-.9)*S,top*S,.9*S,h*S);
+    box(x,top,W,h,null,C.line,.35);
+    box(x+4.2,top+4.2,29.6,29.6,C.acc);pix(A.av,x+5,top+5,28,28);
+    const lg=CV_LOGO,lh=15,wc=lh*lg.cau.w/lg.cau.h,wl=lh*lg.lab.w/lg.lab.h,ch=7.4,wi=ch*lg.ciee.w/lg.ciee.h;let rx=x+W-5;
+    rx-=wl;pix(A.lab,rx,top+5,wl,lh,1);rx-=3+wi;pix(A.ciee,rx,top+5+(lh-ch)/2,wi,ch,1);rx-=3+wc;pix(A.cau,rx,top+5,wc,lh,1);
+    const tx=x+39;
+    const nw=txt(L('高健鑫','Jianxin Gao'),tx,top+13,{f:'p',pt:25});
+    if(ZH)txt('Jianxin Gao',tx+nw+3,top+13,{f:'p',pt:12,c:C.ink3});
+    txt(L('人工智能专业 · 本科生','Undergraduate · Artificial Intelligence'),tx,top+19.4,{pt:10,w:500,c:C.ink2});
+    pix(A.bcau,tx,top+22,3.6,3.6,1);txt(T(AFF.cau)+'  ·  '+T(AFF.ciee),tx+5,top+25,{pt:8.4,c:C.ink3});
+    pix(A.blab,tx,top+27,3.6,3.6,1);txt(T(AFF.lab),tx+5,top+30,{pt:8.4,c:C.ink3});
+    pix(A.ico.compass,tx,top+32.6,4.2,4.2);let cx=tx+5.6;
+    ['AI Security','LLM','Agent'].forEach(s=>{cx+=chip(s,cx,top+32.6,7.6)+1.5});
+    const gh=LINKS.gh,sc=LINKS.sc,or=LINKS.or;cx=x+5;
+    [{s:EMAIL,u:'mailto:'+EMAIL,icon:mailIc},{s:gh.url.replace(/^https?:\/\//,''),u:gh.url,icon:brand(gh)},{s:'Google Scholar',u:sc.url,icon:brand(sc)},...(or?[{s:'OpenReview',u:or.url,icon:brand(or)}]:[])]
+      .forEach(c=>{cx+=chip(c.s,cx,top+40.4,8.2,{c:C.ink,bg:'rgba(255,255,255,.7)',icon:c.icon,u:c.u})+2});
+    y=top+h+3}
+  /* ---- section title: icon, pixel title, rule ---- */
+  function sec(ic,title){need(22);y+=3.4;pix(A.ico[ic],MX,y-.4,6.6,6.6);txt(title,MX+9,y+5,{f:'p',pt:13.5});
+    y+=8.2;g.fillStyle=C.line;g.fillRect(MX*S,y*S,W*S,.55*S);g.fillStyle=C.acc;g.fillRect(MX*S,y*S,14*S,.55*S);y+=3.4}
+  const date=(s,top)=>{if(s)txt(s,MX+W,top+10*PT*1.45*.74,{f:'n',pt:11,c:C.ink3},true)};
+  const meta=x=>[x.role?T(CV_ROLE[x.role]):'',x.o?T(x.o):''].filter(Boolean).join(' · ');
+  function item(x){
+    const t1=TB([{t:T(x.n),w:600,pt:10}],W-DW-2,10),m=meta(x),t2=m?TB([{t:m,pt:8.8,c:C.ink2}],W,8.8):null;
+    const subs=(x.sub||[]).map(u=>({a:TB([{t:T(u.n),w:500,pt:9.2}],W-6,9.2),b:TB([{t:[meta(u),ZH?u.d:u.de].filter(Boolean).join(' · '),pt:8.3,c:C.ink2}],W-6,8.3)}));
+    const hs=subs.reduce((h,s)=>h+s.a.h+s.b.h+1.4,0),h=t1.h+(t2?t2.h:0)+(subs.length?hs+1.8:0)+3;need(h);
+    const top=y;drawTB(t1,MX,y);date(ZH?x.d:x.de,top);y+=t1.h;if(t2){drawTB(t2,MX,y);y+=t2.h}
+    if(subs.length){y+=1.2;const y0=y;subs.forEach(s=>{drawTB(s.a,MX+5,y);y+=s.a.h;drawTB(s.b,MX+5,y);y+=s.b.h+1.4});
+      g.fillStyle=C.line2;g.fillRect((MX+1.4)*S,(y0+.5)*S,.6*S,(y-y0-1.8)*S);y+=.6}
+    y+=3}
+  function pub(p,k){const m=PUBMETA[p.id]||{links:{}},x0=MX+9,w=W-9;
+    const a=TB([{t:T(p.name),w:600,pt:9.8}],w,9.8);
+    const b=TB(p.authors.map((n,i)=>({t:n+(i<p.authors.length-1?',':''),pt:8.6,w:n===ME?600:400,c:n===ME?C.ink:C.ink2})),w,8.6);
+    need(a.h+b.h+5.6+3);const top=y;
+    txt('['+(k+1)+']',MX,top+9.8*PT*1.45*.74,{f:'n',pt:10.5,c:C.ink3});
+    drawTB(a,x0,y);y+=a.h;drawTB(b,x0,y);y+=b.h+.5;
+    let cx=x0;cx+=txt(p.venue,cx,y+3.4,{pt:8.5,it:1,c:C.ink2})+2.4;
+    if(m.status){const ok=m.status===ACC;cx+=chip(T(m.status),cx,y+.5,7.2,ok?{c:C.acc,bd:'rgba(44,138,85,.55)',bg:'rgba(44,138,85,.08)'}:{})+1.5}
+    if(m.first)cx+=chip(L('一作','First author'),cx,y+.5,7.2)+1.5;
+    cx+=1.6;const LK=m.links||{};
+    [['arXiv',LK.arxiv],['PDF',LK.pdf],[L('代码','Code'),LK.code],[L('数据集','Dataset'),LK.data],['NeurIPS',LK.neurips]].filter(z=>z[1]).forEach(([n,u])=>{
+      const r={pt:8.5,w:500,c:C.acc},s=n+' ↗',tw=M(r,s);g.fillStyle=r.c;g.fillText(s,cx*S,(y+3.4)*S);rec(n,cx,y+3.4,8.5,M(r,n));
+      P.links.push({x:cx,y:y+.4,w:tw,h:4,u:abs(u)});cx+=tw+3});
+    y+=5.6+3}
+  function patent(x){const t1=TB([{t:T(x.n),w:600,pt:10}],W-DW-2,10),au=ZH?x.auz:x.au;
+    const t2=TB([...au.map((n,i)=>({t:n+(i<au.length-1?L('，',','):''),pt:8.8,w:x.au[i]===ME?600:400,c:x.au[i]===ME?C.ink:C.ink2})),{t:' · '+T(x.o),pt:8.8,c:C.ink2}],W,8.8);
+    need(t1.h+t2.h+3);const top=y;drawTB(t1,MX,y);date(ZH?x.d:x.de,top);y+=t1.h;drawTB(t2,MX,y);y+=t2.h+3}
+  function oss(c){const t=TB([{t:T(c.name),w:600,pt:9.8}],W-DW,9.8),d=TB([{t:T(c.desc),pt:8.6,c:C.ink2}],W,8.6);
+    need(t.h+d.h+4.6+2.8);const top=y;drawTB(t,MX,y);
+    if(c.repo){const r={pt:8.5,w:500,c:C.acc},s='GitHub ↗',tw=M(r,s);g.fillStyle=r.c;g.fillText(s,(MX+W-tw)*S,(top+3.5)*S);rec('GitHub',MX+W-tw,top+3.5,8.5,tw);
+      P.links.push({x:MX+W-tw,y:top+.4,w:tw,h:4,u:c.repo})}
+    y+=t.h;drawTB(d,MX,y);y+=d.h+.6;let cx=MX;(c.tags||[]).forEach(s=>{cx+=chip(s,cx,y,7,{c:C.ink3})+1.4});y+=4.4+2.8}
 
-  heading(L('研究方向','Research Interests'));
-  para([{t:L('AI 安全、大语言模型（LLM）与大模型智能体。','AI security, large language models (LLMs), and LLM agents.')}]);
-
-  heading(L('教育经历','Education'));
-  row([{t:T(AFF.cau),b:true}],L('2024 – 至今','2024 – Present'));
-  para([{t:L(AFF.ciee.zh+' · 人工智能专业 · 本科',AFF.ciee.en+' · Undergraduate, Artificial Intelligence'),i:true}]);
-
-  heading(L('科研经历','Research Experience'));
-  row([{t:T(AFF.lab),b:true}],L('2024.12 – 至今','Dec 2024 – Present'));
-  para([{t:T(AFF.cau),i:true}]);y+=.6;
-  bullet([{t:L('基于多模态与大语言模型的文本隐写与隐写分析。','Text steganography and steganalysis with multimodal and large language models.')}]);
-  bullet([{t:L('大模型智能体与多智能体系统评测。','Evaluation of LLM agents and multi-agent systems.')}]);
-
-  const dt=x=>ZH?x.d:x.de;
-  const pmeta=x=>[x.role?T(CV_ROLE[x.role]):'',x.o?T(x.o):''].filter(Boolean).join(' · ');
-  const pitem=x=>{need(10.5*PT*LH*2+1.4);row([{t:T(x.n),b:true}],dt(x));if(pmeta(x))para([{t:pmeta(x),i:true,c:DIM}]);
-    (x.sub||[]).forEach(u=>bullet([{t:T(u.n)+L('　','. ')},{t:pmeta(u)+L(' · ',', ')+dt(u)+L('','.'),i:true,c:DIM}]));y+=1.4};
-  heading(L('科研项目','Research Projects'));CV_RES.forEach(pitem);
-  heading(L('创新创业项目','Innovation Projects'));CV_INNO.forEach(pitem);
-
-  heading(L('论文','Publications'));
-  const papers=ITEMS.filter(i=>i.cat==='paper');
-  papers.forEach((p,k)=>{const m=PUBMETA[p.id]||{links:{}},bib=p.bib||'',bt=(bib.match(/booktitle\s*=\s*\{(.+)\}/)||[])[1],jn=(bib.match(/journal\s*=\s*\{(.+)\}/)||[])[1],yr=m.year||2026;
-    const runs=[];p.authors.forEach((a,i)=>{runs.push({t:a,b:a===ME});runs.push({t:i<p.authors.length-1?', ':'. '})});
-    runs.push({t:'“'+p.name.en+'.” '});
-    runs.push({t:(bt?'In '+bt:jn||p.venue)+', '+yr+'.',i:true});
-    if(m.status===ACC&&m.type!=='preprint')runs.push({t:L(' （已接收）',' Accepted.'),c:DIM});
-    const LK=m.links||{};const ls=[['arXiv',LK.arxiv],['PDF',LK.pdf],[L('代码','Code'),LK.code],[L('数据集','Dataset'),LK.data],['NeurIPS',LK.neurips]].filter(x=>x[1]);
-    ls.forEach(([n,u])=>{runs.push({t:' '});runs.push({t:'['+n+']',u})});
-    const tag='['+(k+1)+']';const lh=10.5*PT*LH;
-    const h=lines(runs,W-9,10.5).length*lh;need(h+1.6);font('normal',10.5);doc.setTextColor(...DIM);doc.text(tag,ML,y);doc.setTextColor(...INK);
-    para(runs,{x:ML+9});y+=1.6});
-
-  heading(L('专利','Patents'));
-  CV_PAT.forEach(x=>{const r=[],au=ZH?x.auz:x.au;au.forEach((a,i)=>{r.push({t:a,b:x.au[i]===ME});r.push({t:i<au.length-1?L('，',', '):L('. ','. ')})});
-    r.push({t:L(x.n.zh+'. ','“'+x.n.en+'.” ')});r.push({t:T(x.o)+L('，',', ')+dt(x)+'.',i:true});para(r,{keep:true});y+=1.4});
-
-  heading(L('荣誉奖项','Honors'));
-  CV_HON.forEach(x=>{row([{t:T(x.n),b:true}],dt(x));if(x.role)para([{t:T(CV_ROLE[x.role]),i:true,c:DIM}]);y+=.8});
-
+  newPage();header();
+  sec('diploma',L('教育','Education'));
+  item({n:AFF.cau,o:{zh:AFF.ciee.zh+' · 本科 · 人工智能',en:AFF.ciee.en+' · Undergraduate, Artificial Intelligence'},d:'2024 – 至今',de:'2024 – Present'});
+  sec('n_atom',L('科研经历','Research Experience'));
+  item({n:AFF.lab,o:{zh:'文本隐写与隐写分析；大模型智能体与多智能体系统评测。',en:'Text steganography and steganalysis; evaluation of LLM agents and multi-agent systems.'},d:'2024.12 – 至今',de:'Dec 2024 – Present'});
+  sec('r_lab',L('科研项目','Research Projects'));CV_RES.forEach(item);
+  sec('n_lamp',L('创新创业项目','Innovation Projects'));CV_INNO.forEach(item);
+  sec('book',L('论文','Publications'));ITEMS.filter(i=>i.cat==='paper').forEach(pub);
+  sec('n_key',L('专利','Patents'));CV_PAT.forEach(patent);
+  sec('trophy',L('荣誉','Honors'));CV_HON.forEach(item);
   const code=ITEMS.filter(i=>i.cat==='code'&&!i.sample);
-  if(code.length){heading(L('开源项目','Open-Source Software'));
-    code.forEach(c=>{need(10.5*PT*LH*2+1.5);row([{t:T(c.name),b:true}],'');
-      const r=[{t:T(c.desc)+' '}];if(c.repo)r.push({t:c.repo.replace(/^https?:\/\//,''),u:c.repo});para(r,{keep:true});y+=1.4})}
+  if(code.length){sec('term',L('开源项目','Open Source'));code.forEach(oss)}
 
-  /* ---- footer ---- */
-  const n=doc.getNumberOfPages(),d=new Date();
-  for(let i=1;i<=n;i++){doc.setPage(i);font('normal',8.5);doc.setTextColor(...DIM);
-    doc.text(L('高健鑫 · 个人简历','Jianxin Gao — Curriculum Vitae'),ML,PH-11);doc.text(`${L(`更新于 ${d.getFullYear()} 年 ${d.getMonth()+1} 月`,`Last updated ${PDF_MONTH[d.getMonth()]} ${d.getFullYear()}`)}${n>1?`  ·  ${i} / ${n}`:''}`,PW-MR,PH-11,{align:'right'})}
+  /* ---- footer on every page ---- */
+  pages.forEach((Q,i)=>{P=Q;g=Q.g;const fy=PH-13;
+    for(let k=0,x=MX;x<MX+W;k++,x+=2.2){g.fillStyle=k%2?C.acc2:C.acc;g.globalAlpha=.55;g.fillRect(x*S,fy*S,1.1*S,1.1*S)}g.globalAlpha=1;
+    txt(L('高健鑫 · 个人简历','Jianxin Gao · Curriculum Vitae'),MX,fy+6,{f:'p',pt:8.5,c:C.ink3});
+    txt(`${L('更新于','Updated')} ${CV_UPDATED}  ·  ${i+1} / ${pages.length}`,MX+W,fy+6,{f:'n',pt:9.5,c:C.ink3},true)});
+
+  /* ---- PDF: page images plus invisible, width-matched text ---- */
+  await loadCvFont();
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4',compress:true});
+  doc.addFileToVFS('NotoSC-R.ttf',CV_FONT.rg);doc.addFont('NotoSC-R.ttf','NotoSC','normal');doc.setFont('NotoSC','normal');
+  pages.forEach((Q,i)=>{if(i)doc.addPage();doc.addImage(Q.cv.toDataURL('image/jpeg',.92),'JPEG',0,0,PW,PH,undefined,'FAST');
+    for(const t of Q.txt){doc.setFontSize(t.pt);const fw=doc.getTextWidth(t.s),n=[...t.s].length,c=n>1?(t.w-fw)/(n-1):0;
+      doc.text(t.s,t.x,t.y,{renderingMode:'invisible',charSpace:Math.abs(c)<4?c:0})}
+    for(const l of Q.links)doc.link(l.x,l.y,l.w,l.h,{url:l.u})});
   doc.setProperties({title:L('高健鑫 · 简历','Jianxin Gao — CV'),author:'Jianxin Gao',subject:L('个人简历','Curriculum Vitae')});
-  return {doc,ops};
+  return {pages,url:URL.createObjectURL(doc.output('blob'))};
 }
 function cvPdfBox(){
   let b=el('cvPdf');if(b)return b;
@@ -8058,21 +8057,12 @@ function cvPdfBox(){
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!b.hidden){e.stopPropagation();closeCvPdf()}},true);
   return b}
 function closeCvPdf(){const b=el('cvPdf');if(b)b.hidden=true}
-/* paint the recorded PDF pages: same positions, same Times metrics, links kept clickable */
-function paintCvPages(ops,host){
-  const PWmm=210,PHmm=297,K=1588/PWmm,PT=.3528;host.innerHTML='';
-  const FACE='"Times New Roman",Times,"Liberation Serif","Nimbus Roman",serif';
-  ops.forEach((list,i)=>{
-    const pg=document.createElement('div');pg.className='cvp-page';pg.setAttribute('aria-label',`Page ${i+1}`);
-    const cv=document.createElement('canvas');cv.width=1588;cv.height=Math.round(PHmm*K);pg.appendChild(cv);
-    const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.textBaseline='alphabetic';
-    for(const o of list){
-      if(o.k==='t'){const cj=o.f==='NotoSC',it=!cj&&/italic/.test(o.st),bd=/bold/.test(o.st);g.font=`${it?'italic ':''}${bd?'bold ':''}${(o.sz*PT*K).toFixed(2)}px ${cj?'"CvNotoSC",serif':FACE}`;g.fillStyle=`rgb(${o.c.join(',')})`;
-        if(o.cs){let x=o.x;for(const ch of o.t){g.fillText(ch,x*K,o.y*K);x+=g.measureText(ch).width/K+o.cs}}else g.fillText(o.t,o.x*K,o.y*K)}
-      else if(o.k==='i'){const im=new Image();im.onload=()=>g.drawImage(im,o.x*K,o.y*K,o.w*K,o.h*K);im.src=o.src}
-      else if(o.k==='l'){g.strokeStyle=`rgb(${o.c.join(',')})`;g.lineWidth=Math.max(1,o.w*K);g.beginPath();g.moveTo(o.x1*K,o.y1*K);g.lineTo(o.x2*K,o.y2*K);g.stroke()}
-      else if(o.k==='a'&&o.u){const a=document.createElement('a');a.href=o.u;a.target='_blank';a.rel='noopener';a.className='cvp-link';a.setAttribute('aria-label',o.u);
-        a.style.cssText=`left:${o.x/PWmm*100}%;top:${o.y/PHmm*100}%;width:${o.w/PWmm*100}%;height:${o.h/PHmm*100}%`;pg.appendChild(a)}}
+/* the preview shows the very canvases that went into the PDF, with the links laid over them */
+function paintCvPages(pages,host){
+  host.innerHTML='';
+  pages.forEach((Q,i)=>{const pg=document.createElement('div');pg.className='cvp-page';pg.setAttribute('aria-label',`Page ${i+1}`);pg.appendChild(Q.cv);
+    for(const o of Q.links){const a=document.createElement('a');a.href=o.u;a.target='_blank';a.rel='noopener';a.className='cvp-link';a.setAttribute('aria-label',o.u);
+      a.style.cssText=`left:${o.x/210*100}%;top:${o.y/297*100}%;width:${o.w/210*100}%;height:${o.h/297*100}%`;pg.appendChild(a)}
     host.appendChild(pg)});
 }
 async function openCvPdf(pl){
@@ -8083,24 +8073,15 @@ async function openCvPdf(pl){
   const wait=b.querySelector('.cvp-wait'),pages=el('cvpPages');
   b.hidden=false;el('cvpView').scrollTop=0;el('cvpView').focus({preventScroll:true});
   const C=openCvPdf.c||(openCvPdf.c={});
-  const show=x=>{dl.href=x.url;dl.download=pl==='zh'?'高健鑫_简历.pdf':'Jianxin_Gao_CV.pdf';dl.classList.remove('off');paintCvPages(x.ops,pages);wait.hidden=true};
+  const show=x=>{dl.href=x.url;dl.download=pl==='zh'?'高健鑫_简历.pdf':'Jianxin_Gao_CV.pdf';dl.classList.remove('off');paintCvPages(x.pages,pages);wait.hidden=true};
   if(C[pl]){show(C[pl]);return}
   pages.innerHTML='';wait.textContent=zh?'正在排版…':'Typesetting…';wait.hidden=false;dl.classList.add('off');
   const tk=openCvPdf.tk=(openCvPdf.tk||0)+1;
-  try{await loadJsPDF();if(pl==='zh')await loadCvFont();
-    const {doc,ops}=buildCvPdf(pl);C[pl]={url:URL.createObjectURL(doc.output('blob')),ops};
+  try{await loadJsPDF();C[pl]=await buildCvExport(pl);
     if(tk===openCvPdf.tk)show(C[pl])}
   catch(err){console.warn(err);if(tk===openCvPdf.tk)wait.textContent=zh?'生成失败，请刷新后重试。':'Could not build the PDF. Reload and try again.'}
 }
-/* the PDF is the resume page itself, printed with the print stylesheet below */
-function printCv(){
-  const t0=document.title;document.title=lang==='zh'?'高健鑫_简历':'Jianxin_Gao_CV';
-  root.classList.add('cv-print');
-  const done=()=>{root.classList.remove('cv-print');document.title=t0;removeEventListener('afterprint',done)};
-  addEventListener('afterprint',done);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>print()));
-}
-document.addEventListener('click',e=>{if(e.target.closest('[data-cv-pdf]')){e.preventDefault();printCv()}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-cv-pdf]')){e.preventDefault();openCvPdf(lang)}});
 
 /* ================= day / night switch ================= */
 /* the sky state jumps straight to day or night (every cache already holds both), and the page change is
