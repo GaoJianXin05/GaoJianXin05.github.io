@@ -2016,9 +2016,38 @@ body{text-rendering:optimizeLegibility}
 .cv-aff img{width:18px;height:18px}
 .cv-aff span{margin:0 4px}
 .cv-act{display:flex;flex-direction:column;align-items:flex-end;gap:12px}
-.cv-logos{display:flex;align-items:center;gap:14px}
-.cv-logos img{height:52px;width:auto;image-rendering:auto}
-.cv-logos img[title*='College'],.cv-logos img[title*='学院']{height:30px}
+.cv-logos{display:flex;align-items:center;gap:8px}
+.cv-logo{display:grid;place-items:center;width:60px;height:60px;padding:6px;background:#fff;box-shadow:inset 0 0 0 2px rgba(31,36,48,.14)}
+.cv-logo img{max-width:100%;max-height:100%;width:auto;height:auto;image-rendering:auto}
+.cv-logo-ciee{width:76px}
+.cv-logo-ciee img{max-height:30px}
+@page{size:A4;margin:12mm 11mm}
+@media print{
+  html.cv-print{--ink:#1b2130!important;--ink-2:#434d63!important;--ink-3:#69728a!important;--accent:#2c8a55!important;--accent-2:#2fc6b6!important;
+    --glass:#fff!important;--glass-2:#fbfcf8!important;--slot:#f8faf2!important;--chip:rgba(44,90,40,.07)!important;
+    --line:rgba(40,70,30,.16)!important;--line-2:rgba(40,70,30,.3)!important;--bev-hi:#fff!important;--bev-lo:rgba(60,80,30,.2)!important;
+    color-scheme:light;transition:none!important;background:#fff!important}
+  html.cv-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;transition:none!important}
+  html.cv-print body{background:#fff!important;overflow:visible!important}
+  html.cv-print body>*:not(main),html.cv-print main>*:not(#cv){display:none!important}
+  html.cv-print main{display:block!important;padding:0!important;margin:0!important}
+  html.cv-print #cv{position:static!important;transform:none!important;left:auto!important;top:auto!important;width:auto!important;max-height:none!important;overflow:visible!important;
+    padding:0!important;margin:0!important;clip-path:none!important;background:#fff!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html.cv-print #cv::before,html.cv-print #cv .pbar,html.cv-print .cv-act .btn{display:none!important}
+  html.cv-print .cv-sheet{gap:16px;font-size:13px;line-height:1.5}
+  html.cv-print .cv-top{padding:14px 16px;gap:12px 16px}
+  html.cv-print .cv-av{width:72px;height:72px}
+  html.cv-print .cv-id h2{font-size:30px}
+  html.cv-print .cv-grid{grid-template-columns:190px minmax(0,1fr);gap:18px}
+  html.cv-print .cv-side,html.cv-print .cv-main{gap:16px}
+  html.cv-print .cv-sec h3{font-size:18px;margin-bottom:9px;padding-bottom:6px;break-after:avoid}
+  html.cv-print .cv-sec h3 img{width:22px;height:22px}
+  html.cv-print .cv-row,html.cv-print .cv-pubs li,html.cv-print .cv-proj li,html.cv-print .cv-sub li{break-inside:avoid}
+  html.cv-print .cv-row p,html.cv-print .cv-pa{font-size:12.5px}
+  html.cv-print .cv-row time{font-size:15px}
+  html.cv-print .cv-c .brand{color:var(--lc,var(--ink-2))!important}
+  html.cv-print a{text-decoration:none}
+}
 .cv-act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .cv-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:start}
 .cv-side,.cv-main{display:grid;gap:22px;min-width:0}
@@ -7848,8 +7877,8 @@ function renderCV(){
       <p class="cv-aff"><img src="${BADGE.cau}" alt="">${t(AFF.cau)}<span>·</span>${t(AFF.ciee)}<span>·</span><img src="${BADGE.lab}" alt="">${t(AFF.lab)}</p>
     </div>
     <div class="cv-act">
-      <div class="cv-logos">${['cau','ciee','lab'].map(k=>`<img src="${CV_LOGO[k].src}" alt="${t(AFF[k])}" title="${t(AFF[k])}">`).join('')}</div>
-      <button type="button" class="btn sm cut" data-cv-pdf>${L('PDF 版简历','PDF version')}</button>
+      <div class="cv-logos">${['cau','ciee','lab'].map(k=>`<span class="cv-logo cv-logo-${k}" title="${t(AFF[k])}"><img src="${CV_LOGO[k].src}" alt="${t(AFF[k])}"></span>`).join('')}</div>
+      <button type="button" class="btn sm cut" data-cv-pdf title="${L('在打印窗口里选择“另存为 PDF”','Choose “Save as PDF” in the print dialog')}">${L('导出 PDF','Save as PDF')}</button>
     </div>
   </header>
   <div class="cv-grid">
@@ -8063,7 +8092,15 @@ async function openCvPdf(pl){
     if(tk===openCvPdf.tk)show(C[pl])}
   catch(err){console.warn(err);if(tk===openCvPdf.tk)wait.textContent=zh?'生成失败，请刷新后重试。':'Could not build the PDF. Reload and try again.'}
 }
-document.addEventListener('click',e=>{if(e.target.closest('[data-cv-pdf]')){e.preventDefault();openCvPdf()}});
+/* the PDF is the resume page itself, printed with the print stylesheet below */
+function printCv(){
+  const t0=document.title;document.title=lang==='zh'?'高健鑫_简历':'Jianxin_Gao_CV';
+  root.classList.add('cv-print');
+  const done=()=>{root.classList.remove('cv-print');document.title=t0;removeEventListener('afterprint',done)};
+  addEventListener('afterprint',done);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>print()));
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-cv-pdf]')){e.preventDefault();printCv()}});
 
 /* ================= day / night switch ================= */
 /* the sky state jumps straight to day or night (every cache already holds both), and the page change is
