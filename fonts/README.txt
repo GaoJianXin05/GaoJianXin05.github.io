@@ -1,9 +1,15 @@
-NotoSerifSC-regular.ttf and NotoSerifSC-bold.ttf
+Fonts used only to typeset the PDF resume (fetched when the PDF is made).
 
-Subsets of Noto Serif SC (version 2.02), cut to GB2312 level 1 plus the
-characters used on this site. They are used only to typeset the Chinese
-PDF resume.
+NotoSansSC-regular.ttf, NotoSansSC-semibold.ttf
+  Subsets of Noto Sans SC (version 2.004), cut to GB2312 level 1 plus the
+  characters used on this site. Copyright 2014-2021 Adobe (http://www.adobe.com/).
 
-Copyright 2017-2023 Adobe (http://www.adobe.com/).
-Licensed under the SIL Open Font License, Version 1.1:
+PixelifySans-regular.ttf
+  Pixelify Sans, Copyright 2021 The Pixelify Sans Project Authors
+  (https://github.com/eifetx/Pixelify-Sans).
+
+NotoSerifSC-regular.ttf, NotoSerifSC-bold.ttf
+  Subsets of Noto Serif SC (version 2.02). Copyright 2017-2023 Adobe. No longer used.
+
+All are licensed under the SIL Open Font License, Version 1.1:
 https://openfontlicense.org/open-font-license-official-text/
