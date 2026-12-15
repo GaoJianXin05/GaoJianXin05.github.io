@@ -2979,7 +2979,7 @@ ITEMS.push(
   type:{zh:'论文 · 预印本',en:'Paper · Preprint'},tags:['Steganalysis','Representation Editing']}),
 );
 /* links: a URL string shows a working link, '' shows a "to be added" placeholder, null hides it */
-const ACC={zh:'已接收',en:'Accepted'},PRE={zh:'预印本',en:'Preprint'};
+const ACC={zh:'已接收',en:'Accepted'},PRE={zh:'预印本',en:'Preprint'},SUB_TIFS={zh:'投稿 IEEE TIFS',en:'Submitted to IEEE TIFS'};
 const PUBMETA={
   aiwswap:{year:2026,type:'workshop',status:ACC,cites:0,first:true,links:{pdf:'papers/aiwild26-testing-interchangeability.pdf',arxiv:null,code:null,neurips:'https://neurips.cc/virtual/2026/loc/sydney/168145'}},
   aiwcopies:{year:2026,type:'workshop',status:ACC,cites:0,first:true,links:{pdf:'papers/aiwild26-llm-aggregators-count-copies.pdf',arxiv:'https://arxiv.org/abs/2612.15557',code:null,neurips:'https://neurips.cc/virtual/2026/loc/sydney/168201'}},
@@ -2988,7 +2988,7 @@ const PUBMETA={
   mirrorcraft:{year:2026,type:'preprint',status:PRE,cites:2,first:true,links:{pdf:'https://arxiv.org/pdf/2607.29218',arxiv:'https://arxiv.org/abs/2607.29218',code:null}},
   interchange:{year:2026,type:'preprint',status:PRE,cites:1,first:true,links:{pdf:'https://arxiv.org/pdf/2609.05279',arxiv:'https://arxiv.org/abs/2609.05279',code:null}},
   copies:{year:2026,type:'preprint',status:PRE,cites:0,first:true,links:{pdf:'https://arxiv.org/pdf/2610.06192',arxiv:'https://arxiv.org/abs/2610.06192',code:null}},
-  reed:{year:2026,type:'preprint',status:PRE,cites:0,first:false,links:{pdf:'https://arxiv.org/pdf/2605.28298',arxiv:'https://arxiv.org/abs/2605.28298',code:null}},
+  reed:{year:2026,type:'preprint',status:SUB_TIFS,cites:0,first:false,links:{pdf:'https://arxiv.org/pdf/2605.28298',arxiv:'https://arxiv.org/abs/2605.28298',code:null}},
 };
 const PTYPE={all:{zh:'全部',en:'All'},conf:{zh:'会议',en:'Conference'},workshop:{zh:'Workshop',en:'Workshop'},preprint:{zh:'预印本',en:'Preprint'},journal:{zh:'期刊',en:'Journal'}};
 let pubFilter='all',pubQuery='',pubSel=null;
@@ -7804,7 +7804,7 @@ const CV_RES=[
   {role:'lead',n:{zh:'隐藏规则变动下智能体先验知识的配对评测',en:'Agent priors under hidden rule changes: a paired evaluation'},d:'2026.06 – 2026.08',de:'Jun – Aug 2026',o:{zh:'MirrorCraft（arXiv）',en:'MirrorCraft (arXiv)'}},
   {role:'lead',n:{zh:'从自然语言到游戏数据包的智能体自主生成',en:'Agent-built datapacks from natural language'},d:'2026.06 – 2026.10',de:'Jun – Oct 2026',o:{zh:'PackWright（开源）',en:'PackWright (open source)'}},
   {role:'lead',n:{zh:'多模态大模型在游戏场景中的现实世界先验偏差',en:'Real-world prior bias of MLLMs in game scenes'},d:'2026.11 – 2026.12',de:'Nov – Dec 2026',o:{zh:'RuleCraft（arXiv，投稿 TACL）',en:'RuleCraft (arXiv; submitted to TACL)'}}]},
- {n:{zh:'基于向量引导表征编辑的跨域文本隐写分析',en:'Cross-domain linguistic steganalysis via vector-guided representation editing'},role:'member',d:'2026',de:'2026',o:{zh:'REED（arXiv）',en:'REED (arXiv)'}},
+ {n:{zh:'基于向量引导表征编辑的跨域文本隐写分析',en:'Cross-domain linguistic steganalysis via vector-guided representation editing'},role:'member',d:'2026',de:'2026',o:{zh:'REED（arXiv，投稿 IEEE TIFS）',en:'REED (arXiv; submitted to IEEE TIFS)'}},
  {n:{zh:'基于动态码本与多模态大模型的文本隐写',en:'Text steganography with a dynamic codebook and multimodal LLMs'},role:'lead',d:'2025.12 – 2026.04',de:'Dec 2025 – Apr 2026',o:{zh:'ACM MM 2026',en:'ACM MM 2026'}},
 ];
 const CV_INNO=[
