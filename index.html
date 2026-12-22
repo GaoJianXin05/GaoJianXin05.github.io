@@ -2946,26 +2946,10 @@ function mkPaper(o){
 const ABS={"aiwcopies": {"zh": "多个智能体转述同一条传感器读数时，汇总结果的大模型应该数信息来源，而不是数出现次数。论文在一个生成过程完全已知的感知任务上审计三个模型家族，用精确的贝叶斯解给出应有的信念和行动：把一个共享传感器换成多个独立传感器，信念本应移动 1.55（对数几率），其中两个模型却移动不到 0.30；而仅仅重复同一读数，就会把多数题目推过决策边界。加一句「转述不算新证据」的说明能消除大部分误差；对三个模型都有效的做法是：每条读数只陈述一次，之后用引用指向它。", "en": "When several agents relay one sensor reading, an LLM aggregator should count sources, not restatements. We audit three model families on a sensing task whose generative process is fully specified, so an exact Bayesian solution fixes the right belief and action. Replacing one shared sensor with several independent ones should move belief by 1.55 in log odds; two models move it by less than 0.30, while merely restating a reading pushes most items past the decision boundary. One sentence declaring that a relay adds no evidence removes most of the error. The fix that holds on all three models: state each reading once, and point at it afterwards."}, "aiwswap": {"zh": "多智能体系统经常替换智能体，默认同一角色上的任何胜任者都可以互换。论文从同一基座模型独立组建多支团队，每个智能体在十轮组队过程中维护私有笔记，然后在团队之间交换同角色的智能体，并用安慰剂对照排除「换人」本身的扰动。交换后任务得分几乎不变，但单位进度的沟通量增加 16%–63%；在 Hanabi 中，换来的智能体比没有经验的新成员代价还高。团队之间演化得越远、共同历史越长，交换的代价越大。", "en": "Multi-agent systems replace agents constantly, assuming any agent that can fill a role is interchangeable. We form teams independently from one base model, each agent keeping a private notebook across ten formation episodes, then trade role-matched agents between teams, with a placebo that reproduces the disruption of a roster change. A swap costs little in task score but raises communication per unit of progress by 16 to 63 percent, and in Hanabi a swapped agent costs more than an inexperienced one. The penalty grows with how far teams drift apart and how long they have worked together."}, "rulecraft": {"zh": "RuleCraft 是一个检验多模态大模型「按哪个世界的规则作答」的基准：155 条 Minecraft 规则、1,240 道看图选择题，每个结果都在游戏引擎里验证过。同一题分别以纯文本、点明是 Minecraft 的图片、不加说明的裸图三种方式提问。六个常用模型都懂规则、也认得出游戏，但看裸图时却按现实物理作答；点明游戏后，在游戏与现实不一致的题上准确率提高 8.2–19.8 个点，困难集上提高 33.8–52.7 个点。这一现象在 Terraria 和星露谷物语中同样出现；只需加一句中性的提示，让模型先想想图中世界的规则，就能挽回大部分差距。", "en": "RuleCraft tests which world's rules a multimodal LLM answers by: 1,240 image questions over 155 Minecraft rules, each outcome verified in the game engine. Every question is asked as text, on an image with the game named, and on the bare image. Six widely used models know the rules and recognize the game, yet on the bare image they answer by real-world physics. Naming the game raises accuracy where the game departs from reality by 8.2–19.8 points, and by 33.8–52.7 points on a hard set. The pattern recurs in Terraria and Stardew Valley, and one neutral sentence asking for the rules of the world shown recovers much of the gap."}, "textsteg": {"zh": "一种黑盒文本隐写方法：在多模态大模型生成文本的过程中嵌入秘密信息。码本由双方共享的会话设置动态生成，取代以往黑盒方法的固定码本；再用基于拒绝采样的反馈保证信息能准确提取。嵌入容量和文本质量优于白盒方法，并能在真实社交平台上使用。", "en": "A black-box text steganography method that hides messages while a multimodal LLM generates text. A codebook built on the fly from shared session settings replaces the fixed codebook of earlier black-box methods, and reject-sampling feedback keeps extraction accurate. It beats white-box methods on capacity and text quality and works on real social platforms."}, "mirrorcraft": {"zh": "一个成对评测 Minecraft 智能体的基准：每个 Mirror 世界复制一个原版世界，再用数据包悄悄改掉部分服务器规则，地形、资源、任务和行动预算保持一致。在 10 个原版世界、6 组规则和 3 个进阶任务上共跑了 8,640 局，不同规则带来的影响差别很大。直接告诉智能体确切规则只带来有限的提升，规则组之间的差距大多仍然存在。", "en": "A paired benchmark for Minecraft agents: each Mirror world copies a Vanilla world but quietly changes server rules through a datapack, with terrain, resources, tasks and action budgets kept matched. Across 10 worlds, six rule suites, three progression tasks and 8,640 episodes, the effect of rule changes differs sharply between suites. Telling agents the exact rules helps only modestly, and most of the gap between suites remains."}, "interchange": {"zh": "多智能体系统常把角色当成一个空位：成员被换掉时，任何胜任该角色的智能体都能顶上。论文让成员各自保留简短笔记，在已组建的团队里只替换一个席位。在合作烹饪、山火应对和医学问答中，带着别队笔记的新成员总能胜过没有笔记的新成员，按常规比较会被认为合格；但和原团队相比，它在每个场景都落后，每单位进展也要多发消息。拆开笔记发现，同样的笔记让负责领导的席位变差、负责跟随的席位变好，差别全部来自笔记里关于搭档的内容。能否替换队友，取决于进入的是哪个席位、哪支团队。", "en": "Multi-agent LLM systems often treat a role as a slot that any competent agent can fill. This paper replaces one seat in formed teams whose members keep short notebooks. In cooperative cooking, wildfire response and medical QA, a newcomer carrying another team's notebook beats one with none, so the usual comparison would approve it, yet it falls short of the original team in every setting and needs more messages per unit of progress. Taking the notebooks apart, the same notes hurt a newcomer who leads and help one who follows, and the lines about the partner account for the whole gap. Whether an agent can replace a teammate depends on the seat and the team it enters."}, "copies": {"zh": "智能体反复转述同一条观察时，汇总者应该数信息来源，而不是数陈述次数。论文定义了“复制权重”：在四个模型上，一条转发的副本相当于 0.06–0.42 条新观测。加一段说明能把它压到 0.08 以下；要求智能体引用而不是复述，过早下结论的比例从 11.2% 降到 1.1%。", "en": "When agents relay and restate the same observation, an aggregator should count sources, not statements. Across four models, a forwarded copy counts as 0.06–0.42 of a new reading. One paragraph of explanation pushes this to 0.08 or below, and asking agents to cite rather than restate cuts early commitment from 11.2% to 1.1%."}, "reed": {"zh": "一种跨域语言隐写分析的后训练方法：检测器训练完成后保持冻结，只在分类前编辑它的中间表示——域适应用域偏移向量，域泛化用从载体指向隐写的方向向量。不改结构、不更新参数，就能提升跨域检测效果，尤其是 F1。", "en": "A post-training method for cross-domain linguistic steganalysis: the trained detector stays frozen and only its intermediate representations are edited before classification, with a domain-offset vector for adaptation and a cover-to-stego direction for generalization. No architecture changes or retraining, and clearly better cross-domain F1."}};
 const WS='Third Workshop on Agents in the Wild (AIWILD), NeurIPS 2026';
 ITEMS.push(
- mkPaper({id:'rulecraft',rarity:'epic',pal:{b:'#d9822b',d:'#9a5a1c',w:'#f0a659',y:'#ffd98a'},kind:'article',key:'gao2026multimodal',year:2026,
-  title:'Multimodal LLMs Know the Game but Assume the Real World',authors:['Jianxin Gao','Bohan Chen','Runze Li','Qi Zhang'],
-  venue:'arXiv 2026',full:'arXiv:2611.28745',journal:'arXiv preprint arXiv:2611.28745',
-  type:{zh:'论文 · 预印本',en:'Paper · Preprint'},tags:['MLLM','Benchmark','Minecraft']}),
  mkPaper({id:'textsteg',rarity:'legendary',pal:{b:'#b8452e',d:'#7f2d1d',w:'#e0664a',y:'#ffd257'},kind:'inproc',key:'gao2026text',year:2026,
   title:'Text Steganography with Dynamic Codebook and Multimodal Large Language Model',authors:['Jianxin Gao','Ruohan Lei','Wanli Peng'],
   venue:'ACM MM 2026',full:'34th ACM International Conference on Multimedia (ACM MM 2026) · arXiv:2604.20269',booktitle:'Proceedings of the 34th ACM International Conference on Multimedia',
   type:{zh:'论文 · 会议',en:'Paper · Conference'},tags:['Steganography','MLLM']}),
- mkPaper({id:'aiwswap',rarity:'epic',pal:{b:'#5a6878',d:'#3d4855',w:'#8696a8',y:'#d2dde8'},kind:'inproc',key:'gao2026testing',year:2026,
-  title:'Testing Interchangeability in LLM Agent Teams',authors:['Jianxin Gao','Tianyi Yu','Linna Deng','Runze Li','Zining Wang'],
-  venue:'NeurIPS 2026 Workshop',full:WS,booktitle:'Third Workshop on Agents in the Wild (AIWILD) at NeurIPS',
-  type:{zh:'论文 · Workshop',en:'Paper · Workshop'},tags:['LLM Agents','Multi-agent','Teamwork']}),
- mkPaper({id:'aiwcopies',rarity:'epic',pal:{b:'#c84f8f',d:'#8f3263',w:'#e57db3',y:'#ffd0e8'},kind:'inproc',key:'gao2026aggregators',year:2026,
-  title:'LLM Aggregators Count Copies Where They Should Count Sources',authors:['Jianxin Gao','Tianyi Yu','Linna Deng','Runze Li','Zining Wang'],
-  venue:'NeurIPS 2026 Workshop',full:WS,booktitle:'Third Workshop on Agents in the Wild (AIWILD) at NeurIPS',
-  type:{zh:'论文 · Workshop',en:'Paper · Workshop'},tags:['LLM Agents','Multi-agent','Evidence']}),
- mkPaper({id:'interchange',rarity:'rare',pal:{b:'#3b6fd6',d:'#284c99',w:'#6a9cf0',y:'#a8dcff'},kind:'article',key:'gao2026interchangeable',year:2026,
-  title:'Interchangeable in Role, Not in History: Replacing Members of Formed LLM Teams',authors:['Jianxin Gao','Runze Li','Tianyi Yu','Liangwei Ren','Bohan Chen','Zining Wang'],
-  venue:'arXiv 2026',full:'arXiv:2609.05279',journal:'arXiv preprint arXiv:2609.05279',
-  type:{zh:'论文 · 预印本',en:'Paper · Preprint'},tags:['LLM Agents','Multi-agent']}),
  mkPaper({id:'copies',rarity:'rare',pal:{b:'#7a4bd6',d:'#5a32a8',w:'#a37cf0',y:'#e4ccff'},kind:'inproc',key:'gao2026copies',year:2026,
   title:'Copies or Sources? Measuring How LLM Aggregators Count Restated Evidence in Multi-Agent Systems',authors:['Jianxin Gao','Runze Li','Tianyi Yu','Liangwei Ren','Bohan Chen','Zining Wang'],
   venue:'AAMAS 2027',full:'Proceedings of the 26th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2027) · arXiv:2610.06192',booktitle:'Proceedings of the 26th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2027)',
@@ -2974,6 +2958,22 @@ ITEMS.push(
   title:'MirrorCraft: Paired Evaluation under Hidden Rule Changes in Minecraft',authors:['Jianxin Gao','Beini Hu','Runze Li','Hongjian Fang','Wanli Peng'],
   venue:'AAMAS 2027 Findings',full:'Findings of the 26th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2027) · arXiv:2607.29218',booktitle:'Findings of the 26th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2027)',
   type:{zh:'论文 · 会议',en:'Paper · Conference'},tags:['Minecraft','Evaluation','Agents']}),
+ mkPaper({id:'aiwswap',rarity:'epic',pal:{b:'#5a6878',d:'#3d4855',w:'#8696a8',y:'#d2dde8'},kind:'inproc',key:'gao2026testing',year:2026,
+  title:'Testing Interchangeability in LLM Agent Teams',authors:['Jianxin Gao','Tianyi Yu','Linna Deng','Runze Li','Zining Wang'],
+  venue:'NeurIPS 2026 Workshop',full:WS,booktitle:'Third Workshop on Agents in the Wild (AIWILD) at NeurIPS',
+  type:{zh:'论文 · Workshop',en:'Paper · Workshop'},tags:['LLM Agents','Multi-agent','Teamwork']}),
+ mkPaper({id:'aiwcopies',rarity:'epic',pal:{b:'#c84f8f',d:'#8f3263',w:'#e57db3',y:'#ffd0e8'},kind:'inproc',key:'gao2026aggregators',year:2026,
+  title:'LLM Aggregators Count Copies Where They Should Count Sources',authors:['Jianxin Gao','Tianyi Yu','Linna Deng','Runze Li','Zining Wang'],
+  venue:'NeurIPS 2026 Workshop',full:WS,booktitle:'Third Workshop on Agents in the Wild (AIWILD) at NeurIPS',
+  type:{zh:'论文 · Workshop',en:'Paper · Workshop'},tags:['LLM Agents','Multi-agent','Evidence']}),
+ mkPaper({id:'rulecraft',rarity:'epic',pal:{b:'#d9822b',d:'#9a5a1c',w:'#f0a659',y:'#ffd98a'},kind:'article',key:'gao2026multimodal',year:2026,
+  title:'Multimodal LLMs Know the Game but Assume the Real World',authors:['Jianxin Gao','Bohan Chen','Runze Li','Qi Zhang'],
+  venue:'arXiv 2026',full:'arXiv:2611.28745',journal:'arXiv preprint arXiv:2611.28745',
+  type:{zh:'论文 · 预印本',en:'Paper · Preprint'},tags:['MLLM','Benchmark','Minecraft']}),
+ mkPaper({id:'interchange',rarity:'rare',pal:{b:'#3b6fd6',d:'#284c99',w:'#6a9cf0',y:'#a8dcff'},kind:'article',key:'gao2026interchangeable',year:2026,
+  title:'Interchangeable in Role, Not in History: Replacing Members of Formed LLM Teams',authors:['Jianxin Gao','Runze Li','Tianyi Yu','Liangwei Ren','Bohan Chen','Zining Wang'],
+  venue:'arXiv 2026',full:'arXiv:2609.05279',journal:'arXiv preprint arXiv:2609.05279',
+  type:{zh:'论文 · 预印本',en:'Paper · Preprint'},tags:['LLM Agents','Multi-agent']}),
  mkPaper({id:'reed',rarity:'rare',pal:{b:'#1f8a8a',d:'#145f5f',w:'#3fc0b8',y:'#a4f5e8'},kind:'article',key:'lei2026reed',year:2026,
   title:'REED: Post-Training Representation Editing for Cross-Domain Linguistic Steganalysis',authors:['Ruohan Lei','Jianxin Gao','Wanli Peng','Huimin Pei'],
   venue:'arXiv 2026',full:'arXiv:2605.28298',journal:'arXiv preprint arXiv:2605.28298',
@@ -7803,8 +7803,9 @@ const CV_ROLE={lead:{zh:'负责人',en:'Lead'},member:{zh:'成员',en:'Member'},
 const CV_RES=[
  {n:{zh:'大语言模型多智能体系统研究',en:'Multi-agent systems with LLMs'},role:'lead',d:'2026',de:'2026',sub:[
   {role:'lead',n:{zh:'成员成型的大语言模型团队的可替换性',en:'Interchangeability of members in formed LLM teams'},d:'2026',de:'2026',o:{zh:'Interchangeable in Role（NeurIPS 2026 Workshop）',en:'Interchangeable in Role (NeurIPS 2026 Workshop)'}},
-  {role:'lead',n:{zh:'多智能体复述证据的计数',en:'Counting restated evidence in multi-agent systems'},d:'2026',de:'2026',o:{zh:'Copies or Sources（AAMAS 2027）',en:'Copies or Sources (AAMAS 2027)'}}]},
+  {role:'lead',n:{zh:'多智能体复述证据的计数',en:'Counting restated evidence in multi-agent systems'},d:'2026',de:'2026',o:{zh:'Copies or Sources（AAMAS 2027）',en:'Copies or Sources (AAMAS 2027)'},c:{zh:'定义"复制权重"度量，量化大模型对重复信息的过度计数',en:'Defined a "copy weight" metric to measure how LLM aggregators over-count restated evidence'}}]},
  {n:{zh:'基于语义编码的黑盒图文联合生成式隐写',en:'Black-box joint image-text generative steganography via semantic encoding'},role:'lead',d:'2026.10 – 2026.12',de:'Oct – Dec 2026',
+  c:{zh:'设计基于语义编码的联合隐写框架，实现黑盒模型下的图文信息隐藏',en:'Designed a semantic-encoding framework for joint image-text hiding with black-box models'},
   o:{zh:'发明专利申请；论文投稿准备中（IEEE TKDE）',en:'Patent application filed; paper in preparation (IEEE TKDE)'},po:{zh:'专利已申请 · 拟投 TKDE',en:'patent filed · to IEEE TKDE'}},
  {n:{zh:'基于 Minecraft 的游戏智能体研究',en:'Game agents in Minecraft'},role:'lead',d:'2026.06 – 2026.12',de:'Jun – Dec 2026',sub:[
   {role:'lead',n:{zh:'隐藏规则变动下智能体先验知识的配对评测',en:'Agent priors under hidden rule changes: a paired evaluation'},d:'2026.06 – 2026.08',de:'Jun – Aug 2026',o:{zh:'MirrorCraft（AAMAS 2027 Findings）',en:'MirrorCraft (AAMAS 2027 Findings)'}},
@@ -7812,7 +7813,7 @@ const CV_RES=[
   {role:'lead',n:{zh:'多模态大模型在游戏场景中的现实世界先验偏差',en:'Real-world prior bias of MLLMs in game scenes'},d:'2026.11 – 2026.12',de:'Nov – Dec 2026',o:{zh:'RuleCraft（arXiv，投稿 TACL）',en:'RuleCraft (arXiv; submitted to TACL)'}}]},
  {n:{zh:'基于向量引导表征编辑的跨域文本隐写分析',en:'Cross-domain linguistic steganalysis via vector-guided representation editing'},role:'member',d:'2026',de:'2026',o:{zh:'REED（arXiv，投稿 IEEE TIFS）',en:'REED (arXiv; submitted to IEEE TIFS)'}},
  {n:{zh:'可解释的人工智能生成文本检测',en:'Explainable AI-generated text detection'},role:'lead',d:'2027',de:'2027',o:{zh:'课题组科研项目',en:'Lab research project'}},
- {n:{zh:'基于动态码本与多模态大模型的文本隐写',en:'Text steganography with a dynamic codebook and multimodal LLMs'},role:'lead',d:'2025.12 – 2026.04',de:'Dec 2025 – Apr 2026',o:{zh:'ACM MM 2026',en:'ACM MM 2026'}},
+ {n:{zh:'基于动态码本与多模态大模型的文本隐写',en:'Text steganography with a dynamic codebook and multimodal LLMs'},role:'lead',d:'2025.12 – 2026.04',de:'Dec 2025 – Apr 2026',o:{zh:'ACM MM 2026',en:'ACM MM 2026'},c:{zh:'提出动态码本方法，用多模态大模型的视觉信息补偿文本隐写容量',en:'Proposed a dynamic codebook that uses visual side information from a multimodal LLM to increase embedding capacity'}},
 ];
 const CV_INNO=[
  {n:{zh:'基于 DINOv3 的牙体病变智能辅助决策系统',en:'DINOv3-based decision support for dental lesions'},role:'member',d:'2026',de:'2026',o:{zh:'北京市级大学生创新创业训练计划',en:'Beijing Undergraduate Innovation Program'}},
@@ -7838,7 +7839,7 @@ function renderCV(){
   const au=a=>a.map(x=>x===ME?`<b>${x}</b>`:x).join(', ');
   const soc=k=>{const x=LINKS[k];return x?`<a class="cv-c" href="${x.url}" target="_blank" rel="noopener" style="--lc:${x.c};--dc:${x.cd}">${brandSvg(x)}<span>${x.k==='Google Scholar'?'Scholar':x.k}</span></a>`:''};
   const meta=x=>[x.role?t(CV_ROLE[x.role]):'',x.o?t(x.o):''].filter(Boolean).join(' · ');
-  const item=x=>`<div class="cv-row"><div><b>${t(x.n)}</b>${meta(x)?`<p>${meta(x)}</p>`:''}${x.sub?`<ul class="cv-sub">${x.sub.map(u=>`<li><b>${t(u.n)}</b><p>${meta(u)} · ${u.d}</p></li>`).join('')}</ul>`:''}</div><time>${x.d}</time></div>`;
+  const item=x=>`<div class="cv-row"><div><b>${t(x.n)}</b>${meta(x)?`<p>${meta(x)}</p>`:''}${x.c?`<p class="cv-cont">${t(x.c)}</p>`:''}${x.sub?`<ul class="cv-sub">${x.sub.map(u=>`<li><b>${t(u.n)}</b><p>${meta(u)} · ${u.d}</p></li>`).join('')}</ul>`:''}</div><time>${x.d}</time></div>`;
   const list=a=>`<div class="cv-list">${a.map(item).join('')}</div>`;
   const pat=x=>`<div class="cv-row"><div><b>${t(x.n)}</b><p>${(zh?x.auz:x.au).map((a,i)=>x.au[i]===ME?`<b>${a}</b>`:a).join(zh?'，':', ')} · ${t(x.o)}</p></div><time>${x.d}</time></div>`;
   const sec=(ic,title,body)=>`<section class="cv-sec"><h3><img class="px" src="${ico(ic)}" alt="">${title}</h3>${body}</section>`;
@@ -7865,7 +7866,7 @@ function renderCV(){
       ${sec('r_lab',L('科研项目','Research Projects'),list(CV_RES))}
       ${sec('n_lamp',L('创新创业项目','Innovation Projects'),list(CV_INNO))}
       ${sec('book',L('论文','Publications'),`<ol class="cv-pubs">${papers.map(p=>{const m=PUBMETA[p.id]||{links:{}};return `<li>
-        <p class="cv-pt">${t(p.name)}</p>
+        <p class="cv-pt">${t(p.name)}</p>${['aiwswap','aiwcopies'].includes(p.id)?`<p class="cv-ext">${L('扩展版已被 AAMAS 2027 接收','Extended version accepted at AAMAS 2027')}</p>`:''}
         <p class="cv-pa">${au(p.authors)}</p>
         <p class="cv-pv"><span class="cv-venue">${p.venue}</span>${m.status?`<span class="cv-st${m.status===ACC?' ok':''}">${t(m.status)}</span>`:''}${m.first?`<span class="cv-st">${L('一作','First author')}</span>`:''}<span class="cv-links">${lnk(m.links.arxiv,'arXiv')}${lnk(m.links.pdf,'PDF')}${lnk(m.links.code,L('代码','Code'))}${lnk(m.links.data,L('数据集','Dataset'))}${lnk(m.links.neurips,'NeurIPS')}</span></p></li>`}).join('')}</ol>`)}
       ${sec('n_key',L('专利','Patents'),`<div class="cv-list">${CV_PAT.map(pat).join('')}</div>`)}
@@ -8000,12 +8001,13 @@ async function buildCvExport(pl){
       return {h:z(6.9),paint(top,cont){img(IC[ic],x,top,isz,isz,1);text(t+(cont?L('（续）',' (cont.)'):''),x+isz+z(2.2),top+z(3.95),HR);
         line(x,top+z(6.5),x+w,top+z(6.5),.3,C.rule);rect(x,top+z(6.15),z(10),z(.7),C.acc)}}}
     /* main entry: title and 【meta】 on one line with the date on the right; the meta drops to a second line only when it cannot fit */
-    function entry(title,metaFn,date,ind,tpt){ind=ind||0;const x=MX+ind,w=MW-ind,DR={pt:P.d,c:C.ink2},dw=date?tw(date,DR)+z(4):0,av=w-dw;
+    function entry(title,metaFn,date,ind,tpt,cont){ind=ind||0;const x=MX+ind,w=MW-ind,DR={pt:P.d,c:C.ink2},dw=date?tw(date,DR)+z(4):0,av=w-dw;
       const tW=title.reduce((a,r)=>a+rw(r),0);let runs=title,second=null;
       if(metaFn){let ok=false;for(const f of [1,.96,.92]){const m=metaFn(P.mb*f);if(tW+tw(' ',title[0])+m.w<=av){runs=[...title,{t:' ',pt:title[0].pt},m];ok=true;break}}
         if(!ok){second=metaFn(P.mb);dbg.push({two:title.map(r=>r.t).join('').slice(0,40)})}}
-      const A=blk(runs,av,tpt||P.t),Bb=second?blk([second],w,P.mb):null;
-      return {h:A.h+(Bb?Bb.h:0),paint(top){drawB(A,x,top);if(date)text(date,MX+MW-tw(date,DR),top+blAt(A,0),DR);if(Bb)drawB(Bb,x,top+A.h)}}}
+      const A=blk(runs,av,tpt||P.t),Bb=second?blk([second],w,P.mb):null,Cb=cont?blk([{t:cont,pt:P.mb,c:C.ink2}],x?w-z(6.4):w,P.mb):null;
+      const h=A.h+(Bb?Bb.h:0)+(Cb?Cb.h:0);
+      return {h,paint(top){drawB(A,x,top);if(date)text(date,MX+MW-tw(date,DR),top+blAt(A,0),DR);if(Bb)drawB(Bb,x,top+A.h);if(Cb)drawB(Cb,x+(x?z(6.4):0),top+A.h+(Bb?Bb.h:0))}}}
     function group(par,subs){let h=par.h;const offs=[];subs.forEach(u=>{h+=G.sub;offs.push(h);h+=u.h});
       return {h,paint(top){par.paint(top);subs.forEach((u,i)=>u.paint(top+offs[i]));const y0=top+offs[0]+z(.6);rect(MX+z(.4),y0,z(.55),top+h-z(.6)-y0,C.tint)}}}
     /* paper: title, authors, then 【venue】 status 【links】 */
@@ -8070,7 +8072,7 @@ async function buildCvExport(pl){
       if(x.sub){const par=entry(ti,pt=>br([roleI(x.role),DOT,{t:L(`含 ${x.sub.length} 个子课题，均任负责人`,`${x.sub.length} sub-projects, all as lead`)}],pt),dt(x));
         E(M,group(par,x.sub.map(u=>{const so=T(u.o),mm=so.match(/^(.*?)\s*[（(](.*)[）)]$/),parts=mm?[{t:mm[1],b:1,c:C.ink},DOT,{t:mm[2]}]:[{t:so,b:1,c:C.ink}];
           return entry([{t:T(u.n),pt:P.st}],pt=>br(parts,pt),dt(u),z(4),P.st)})))}
-      else E(M,entry(ti,pt=>br([roleI(x.role),...(o?[DOT,{t:o}]:[])],pt),dt(x)))}
+      else E(M,entry(ti,pt=>br([roleI(x.role),...(o?[DOT,{t:o}]:[])],pt),dt(x),0,P.t,x.c?T(x.c):null))}
     H(M,0,'book','论文','Publications');ITEMS.filter(i=>i.cat==='paper').forEach((p,k)=>E(M,paper(p,k)));
     H(M,0,'n_key','专利','Patent');
     for(const x of CV_PAT){const au=ZH?x.auz:x.au;
@@ -8085,7 +8087,7 @@ async function buildCvExport(pl){
       E(S,iconRows([{s:EMAIL,u:'mailto:'+EMAIL,ic:cvMailPng('#424b5e')},{s:gh.url.replace(/^https?:\/\//,''),u:gh.url,ic:LG.gh},
         {s:'Google Scholar',u:sc.url,ic:cvBrandPng(sc,sc.c)},...(or?[{s:'OpenReview',u:or.url,ic:cvBrandPng(or,or.c)}]:[])],{pt:P.s,c:C.ink},z(5)))}
     H(S,1,'compass','研究方向','Interests');E(S,chips([['AI Security','Information Hiding'],['LLM','Agents','AI and Games']]));
-    H(S,1,'shelf','社会职务','Roles');
+    H(S,1,'shelf','学术组织会员','Memberships');
     {const AF=[L('中国计算机学会（CCF）学生会员','CCF Student Member'),L('中国人工智能学会（CAAI）学生会员','CAAI Student Member'),L('中国图像图形学会（CSIG）学生会员','CSIG Student Member')];
       const wmax=Math.max(...AF.map(t=>tw(t,{pt:P.s}))),pt=Math.min(P.s,P.s*SW/wmax*.995);
       E(S,stack(AF.map(t=>[{t,pt,c:C.ink}])))}
