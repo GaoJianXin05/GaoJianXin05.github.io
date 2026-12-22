@@ -7801,6 +7801,9 @@ const CV_LOGO={cau:{src:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFwAAAB0C
 AFF.ciee={zh:'信息与电气工程学院',en:'College of Information and Electrical Engineering'};
 const CV_ROLE={lead:{zh:'负责人',en:'Lead'},member:{zh:'成员',en:'Member'},tlead:{zh:'团队负责人',en:'Team lead'},tmember:{zh:'团队成员',en:'Team member'},solo:{zh:'个人参赛',en:'Individual'}};
 const CV_RES=[
+ {n:{zh:'大语言模型多智能体系统研究',en:'Multi-agent systems with LLMs'},role:'lead',d:'2026',de:'2026',sub:[
+  {role:'lead',n:{zh:'成员成型的大语言模型团队的可替换性',en:'Interchangeability of members in formed LLM teams'},d:'2026',de:'2026',o:{zh:'Interchangeable in Role（NeurIPS 2026 Workshop）',en:'Interchangeable in Role (NeurIPS 2026 Workshop)'}},
+  {role:'lead',n:{zh:'多智能体复述证据的计数',en:'Counting restated evidence in multi-agent systems'},d:'2026',de:'2026',o:{zh:'Copies or Sources（AAMAS 2027）',en:'Copies or Sources (AAMAS 2027)'}}]},
  {n:{zh:'基于语义编码的黑盒图文联合生成式隐写',en:'Black-box joint image-text generative steganography via semantic encoding'},role:'lead',d:'2026.10 – 2026.12',de:'Oct – Dec 2026',
   o:{zh:'发明专利申请；论文投稿准备中（IEEE TKDE）',en:'Patent application filed; paper in preparation (IEEE TKDE)'},po:{zh:'专利已申请 · 拟投 TKDE',en:'patent filed · to IEEE TKDE'}},
  {n:{zh:'基于 Minecraft 的游戏智能体研究',en:'Game agents in Minecraft'},role:'lead',d:'2026.06 – 2026.12',de:'Jun – Dec 2026',sub:[
@@ -7808,6 +7811,7 @@ const CV_RES=[
   {role:'lead',n:{zh:'从自然语言到游戏数据包的智能体自主生成',en:'Agent-built datapacks from natural language'},d:'2026.06 – 2026.10',de:'Jun – Oct 2026',o:{zh:'PackWright（开源）',en:'PackWright (open source)'}},
   {role:'lead',n:{zh:'多模态大模型在游戏场景中的现实世界先验偏差',en:'Real-world prior bias of MLLMs in game scenes'},d:'2026.11 – 2026.12',de:'Nov – Dec 2026',o:{zh:'RuleCraft（arXiv，投稿 TACL）',en:'RuleCraft (arXiv; submitted to TACL)'}}]},
  {n:{zh:'基于向量引导表征编辑的跨域文本隐写分析',en:'Cross-domain linguistic steganalysis via vector-guided representation editing'},role:'member',d:'2026',de:'2026',o:{zh:'REED（arXiv，投稿 IEEE TIFS）',en:'REED (arXiv; submitted to IEEE TIFS)'}},
+ {n:{zh:'可解释的人工智能生成文本检测',en:'Explainable AI-generated text detection'},role:'lead',d:'2027',de:'2027',o:{zh:'课题组科研项目',en:'Lab research project'}},
  {n:{zh:'基于动态码本与多模态大模型的文本隐写',en:'Text steganography with a dynamic codebook and multimodal LLMs'},role:'lead',d:'2025.12 – 2026.04',de:'Dec 2025 – Apr 2026',o:{zh:'ACM MM 2026',en:'ACM MM 2026'}},
 ];
 const CV_INNO=[
@@ -8006,7 +8010,7 @@ async function buildCvExport(pl){
       return {h,paint(top){par.paint(top);subs.forEach((u,i)=>u.paint(top+offs[i]));const y0=top+offs[0]+z(.6);rect(MX+z(.4),y0,z(.55),top+h-z(.6)-y0,C.tint)}}}
     /* paper: title, authors, then 【venue】 status 【links】 */
     function paper(p,k){const m=PUBMETA[p.id]||{},LK=m.links||{},ind=z(6.4),x=MX+ind,w=MW-ind,pt=P.mb;
-      const A=blk([{t:T(p.name),pt:P.t,b:1,u:abs(LK.arxiv||LK.pdf||LK.neurips||'')}],w,P.t);
+      const A=blk([{t:T(p.name),pt:P.t,b:1,u:abs(LK.arxiv||LK.pdf||LK.neurips||'')}],w,P.t);if(A.Ls.length>1){A.Ls[0].full=1;dbg.push({full:1})}
       const B=blk(p.authors.map((n,i)=>({t:n+(i<p.authors.length-1?', ':''),pt:P.m,b:n===ME,c:n===ME?C.ink:C.ink2})),w,P.m);
       const ws=/Workshop/.test(p.venue),pre=/^arXiv/.test(p.venue),V=[];
       if(ws)V.push(br([{ic:LG.neurips},{t:ZH?'NeurIPS 2026 Workshop on Agents in the Wild（AIWILD）':'NeurIPS 2026 Workshop on Agents in the Wild (AIWILD)',c:C.ink}],pt,LK.neurips));
